@@ -1,2 +1,5 @@
 # Vendor reference material (datasheets) is not stored in the repository.
 *.pdf
+
+# Build output is not stored in the repository.
+build/
