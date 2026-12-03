@@ -13,7 +13,7 @@ custom_driver/
 ├── standard-peripheral/    GigaDevice GD32E23x library and CMSIS, unmodified
 ├── drivers/
 │   ├── common/rc.h         return codes
-│   ├── adc/ clock/ flash/ gpio/ i2c/ lin/ uart/        <name>.c  <name>.h  README.md
+│   ├── adc/ clock/ exti/ flash/ gpio/ i2c/ lin/ uart/  <name>.c  <name>.h  README.md
 │   └── device/             bq4050/ fxl6408/ is31fl/ lp5817/ pac1711/ pac1921/ tps25751d/
 ├── scripts/
 │   ├── gd32e230x8.ld       linker script: 64 KB flash, 8 KB RAM, no bootloader

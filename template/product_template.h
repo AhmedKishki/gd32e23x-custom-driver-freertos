@@ -14,6 +14,10 @@
 /* ---- clock ---- */
 // #define CLOCK_SYSTEM_HZ                 72000000UL   /* system clock in Hz; required; the only value implemented */
 
+/* ---- exti ---- */
+/* The driver owns EXTI lines 0 to 15 and their three interrupt vectors. */
+// #define EXTI_IRQ_PRIORITY               0U           /* EXTI interrupt priority, 0U to 3U, at or below the kernel's syscall limit; required */
+
 /* ---- flash ---- */
 // #define FLASH_PAGE_SIZE                 0x00U        /* flash page size in bytes; required */
 
