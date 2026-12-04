@@ -54,7 +54,7 @@ custom_driver/
 
 ## Return codes
 
-`peripherals/common/rc.h`: `OK` is 0 and every error is negative: `BADPARAM`, `NOTREADY`, `TIMEOUT`, `BUSY`, `FAULT`, `ADC_ERR_*` and `I2C_ERR_*`.
+`peripherals/common/rc.h`: a return code of 0 or more is success and may carry a value, such as an ADC reading; `OK` is 0. Every error is negative: `BADPARAM`, `NOTREADY`, `TIMEOUT`, `BUSY`, `FAULT`, `ADC_ERR_*` and `I2C_ERR_*`. Test a result with `< 0`.
 
 ## Version
 

@@ -9,8 +9,10 @@
  * =============================================================================
  */
 
+/* rc ≥ 0 is success, and rc < 0 is an error. */
+
 /* ---- Generic status codes ---- */
-#define OK          0
+#define OK          (0)
 #define BADPARAM    (-1)
 #define NOTREADY    (-2)
 #define TIMEOUT     (-3)

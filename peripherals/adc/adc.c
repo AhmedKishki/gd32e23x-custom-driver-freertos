@@ -31,9 +31,10 @@
 /* Full-scale reference in millivolts (VDDA). */
 #define ADC_TO_MV_SCALE                 3300U
 
-
+static bool adc_ready = false;
 static StaticSemaphore_t adc_mutex_buf;
 static SemaphoreHandle_t adc_mutex;
+
 int adc_init(void) {
     adc_deinit();
     rcu_periph_clock_enable(ADC_CLOCK);
@@ -56,16 +57,14 @@ int adc_init(void) {
     adc_calibration_enable();
 
     adc_mutex = xSemaphoreCreateMutexStatic(&adc_mutex_buf);
+    adc_ready = true;
     return OK;
 }
 
-int adc_read_channel_mV(uint8_t channel, uint32_t *output_mv) {
+int adc_read_channel_mV(uint8_t channel) {
     TickType_t start_tick;
 
-    if (output_mv == NULL) {
-        return BADPARAM;
-    }
-    if (adc_mutex == NULL) {
+    if (!adc_ready) {
         return NOTREADY;
     }
 
@@ -93,20 +92,18 @@ int adc_read_channel_mV(uint8_t channel, uint32_t *output_mv) {
     adc_flag_clear(ADC_FLAG_EOC);
 
     /* Scale to the full-scale reference voltage, rounded. */
-    *output_mv = ((uint32_t)raw12 * ADC_TO_MV_SCALE + 2047U) / 4095U;
+    int output = (int)(((uint32_t)raw12 * ADC_TO_MV_SCALE + 2047U) / 4095U);
     xSemaphoreGive(adc_mutex);
-    return OK;
+    return output;
 }
 
-int adc_read_channel_raw(uint8_t channel, uint32_t *output) { 
+int adc_read_channel_raw(uint8_t channel) { 
     TickType_t start_tick;
 
-    if (output == NULL) {
-        return BADPARAM;
-    }
-    if (adc_mutex == NULL) {
+    if (!adc_ready) {
         return NOTREADY;
     }
+
     if (xSemaphoreTake(adc_mutex, portMAX_DELAY) != pdTRUE) {
         return BUSY;
     }
@@ -126,7 +123,7 @@ int adc_read_channel_raw(uint8_t channel, uint32_t *output) {
     }
 
     adc_flag_clear(ADC_FLAG_EOC);
-    *output = (uint32_t)adc_regular_data_read();
+    int output = (int)adc_regular_data_read();
     xSemaphoreGive(adc_mutex);
-    return OK;
+    return output;
 }
