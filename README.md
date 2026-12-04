@@ -11,10 +11,10 @@ custom_driver/
 ├── version
 ├── freertos-kernel/        FreeRTOS kernel (submodule)
 ├── standard-peripheral/    GigaDevice GD32E23x library and CMSIS, unmodified
-├── drivers/
+├── peripherals/
 │   ├── common/rc.h         return codes
-│   ├── adc/ clock/ flash/ gpio/ i2c/ lin/ uart/        <name>.c  <name>.h  README.md
-│   └── device/             bq4050/ fxl6408/ is31fl/ lp5817/ pac1711/ pac1921/ tps25751d/
+│   └── adc/ clock/ flash/ gpio/ i2c/ lin/ uart/        <name>.c  <name>.h  README.md
+├── devices/                bq4050/ fxl6408/ is31fl/ lp5817/ pac1711/ pac1921/ tps25751d/
 ├── scripts/
 │   ├── gd32e230x8.ld       linker script: 64 KB flash, 8 KB RAM, no bootloader
 │   ├── gd32e23x.mk         compiler and linker flags
@@ -27,8 +27,8 @@ custom_driver/
     └── blinky/             a FreeRTOS task toggles PA0 every 500 ms
 ```
 
-- The folders in `drivers/` are for the GD32's own peripherals. `drivers/uart/` holds `uart.c` and `uart_driver.h`.
-- `drivers/device/` holds external parts, built only on the peripheral drivers. Each folder holds `<name>.c`, `<name>.h` and `README.md`.
+- `peripherals/` holds the drivers for the GD32's own peripherals. `peripherals/uart/` holds `uart.c` and `uart_driver.h`.
+- `devices/` holds the drivers for external parts, built only on the peripheral drivers. Each folder holds `<name>.c`, `<name>.h` and `README.md`.
 - Each driver's README lists its `product.h` settings, API and use.
 
 ## Use with FreeRTOS
@@ -37,10 +37,10 @@ custom_driver/
    `git submodule add https://github.com/AhmedKishki/gd32e23x-custom-driver-freertos.git custom_driver`, then `git submodule update --init --recursive`.
 2. Copy the files in `template/` onto the include path and adapt them: `product_template.h` as `product.h` with the settings of the drivers you use filled in, `gd32e23x_libopt.h` and `FreeRTOSConfig.h`.
 3. List the sources to compile in a manifest (a make file such as `driver_modules.mk`) as `<folder>/<file>` without `.c`, including the drivers each one is built on (its README's "Built on"):
-   `DRIVER_MODULES := drivers/gpio/gpio drivers/i2c/i2c drivers/device/lp5817/lp5817`
+   `DRIVER_MODULES := peripherals/gpio/gpio peripherals/i2c/i2c devices/lp5817/lp5817`
 4. In your Makefile:
    - compile the manifest's sources (`<folder>/<file>.c`), `standard-peripheral/cmsis/source/*.c`, `standard-peripheral/source/*.c`, `standard-peripheral/cmsis/gcc_startup/startup_gd32e23x.S`, and the kernel: `freertos-kernel/*.c`, its port `freertos-kernel/portable/GCC/ARM_CM23_NTZ/non_secure/*.c` and, with dynamic allocation as in the template, one heap from `freertos-kernel/portable/MemMang/`
-   - put on the include path `drivers/common/`, every driver folder (`drivers/*/` and `drivers/device/*/`), `standard-peripheral/cmsis/include`, `standard-peripheral/include`, `freertos-kernel/include`, the port folder, and the folders holding `product.h`, `gd32e23x_libopt.h` and `FreeRTOSConfig.h`
+   - put on the include path every folder in `peripherals/` and `devices/`, `standard-peripheral/cmsis/include`, `standard-peripheral/include`, `freertos-kernel/include`, the port folder, and the folders holding `product.h`, `gd32e23x_libopt.h` and `FreeRTOSConfig.h`
    - define `GD32E230` or `GD32E231`, and `CUSTOM_DRIVER_USE_FREERTOS`
    - link with a linker script such as `scripts/gd32e230x8.ld`
    - with `adc` or `flash`, set `configSUPPORT_STATIC_ALLOCATION` to 1 (they create static mutexes), and set `configKERNEL_PROVIDED_STATIC_MEMORY` to 1 or supply `vApplicationGetIdleTaskMemory()` and, with `configUSE_TIMERS`, `vApplicationGetTimerTaskMemory()`
@@ -54,7 +54,7 @@ custom_driver/
 
 ## Return codes
 
-`drivers/common/rc.h`: `OK` is 0 and every error is negative: `BADPARAM`, `NOTREADY`, `TIMEOUT`, `BUSY`, `FAULT`, `ADC_ERR_*` and `I2C_ERR_*`.
+`peripherals/common/rc.h`: `OK` is 0 and every error is negative: `BADPARAM`, `NOTREADY`, `TIMEOUT`, `BUSY`, `FAULT`, `ADC_ERR_*` and `I2C_ERR_*`.
 
 ## Version
 

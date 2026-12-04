@@ -11,7 +11,7 @@ CFLAGS := $(CPU) -std=gnu11 -Wall -Og -g3 \
           -DGD32E230 -DCUSTOM_DRIVER_USE_FREERTOS \
           -I$(CUSTOM_DRIVER)/standard-peripheral/cmsis/include \
           -I$(CUSTOM_DRIVER)/standard-peripheral/include \
-          $(addprefix -I,$(sort $(dir $(wildcard $(CUSTOM_DRIVER)/drivers/*/*.h $(CUSTOM_DRIVER)/drivers/device/*/*.h)))) \
+          $(addprefix -I,$(sort $(dir $(wildcard $(CUSTOM_DRIVER)/peripherals/*/*.h $(CUSTOM_DRIVER)/devices/*/*.h)))) \
           -I$(CUSTOM_DRIVER)/freertos-kernel/include \
           -I$(CUSTOM_DRIVER)/freertos-kernel/portable/GCC/ARM_CM23_NTZ/non_secure
 

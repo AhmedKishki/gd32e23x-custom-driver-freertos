@@ -2,8 +2,8 @@ CUSTOM_DRIVER := ../..
 include $(CUSTOM_DRIVER)/scripts/gd32e23x.mk
 
 SOURCES := main.c \
-           $(CUSTOM_DRIVER)/drivers/clock/clock.c \
-           $(CUSTOM_DRIVER)/drivers/gpio/gpio.c \
+           $(CUSTOM_DRIVER)/peripherals/clock/clock.c \
+           $(CUSTOM_DRIVER)/peripherals/gpio/gpio.c \
            $(wildcard $(CUSTOM_DRIVER)/standard-peripheral/cmsis/source/*.c) \
            $(wildcard $(CUSTOM_DRIVER)/standard-peripheral/source/*.c) \
            $(CUSTOM_DRIVER)/standard-peripheral/cmsis/gcc_startup/startup_gd32e23x.S \
