@@ -15,6 +15,9 @@
 static int pwm_enable_clock(uint32_t timer)
 {
     switch (timer) {
+    case TIMER0:
+        rcu_periph_clock_enable(RCU_TIMER0);
+        return OK;
     case TIMER2:
         rcu_periph_clock_enable(RCU_TIMER2);
         return OK;
@@ -39,6 +42,7 @@ static int pwm_enable_clock(uint32_t timer)
 static uint16_t pwm_channel_count(uint32_t timer)
 {
     switch (timer) {
+    case TIMER0:
     case TIMER2:
         return 4U;
     case TIMER14:
@@ -57,7 +61,7 @@ int pwm_init(pwm_t *pwm)
     timer_parameter_struct parameters;
     timer_oc_parameter_struct output;
 
-    if ((pwm == NULL) || (pwm->period == 0U) ||
+    if ((pwm == NULL) || (pwm->period == 0U) || (pwm->duty > pwm->period) ||
         (pwm->channel >= pwm_channel_count(pwm->timer))) {
         return FAULT;
     }
@@ -65,13 +69,12 @@ int pwm_init(pwm_t *pwm)
         return FAULT;
     }
 
-    /* The channel first: PWM mode 0, active high, duty 0. Normal PWM needs
-     * the compare shadow: a new duty loads at the next update event, so a
-     * cycle never sees half of a change. */
+    /* The channel first: PWM mode 0, active high, at the caller's duty.
+     * Normal PWM needs the compare shadow: a new duty loads at the next update
+     * event, so a cycle never sees half of a change. */
     timer_channel_output_shadow_config(pwm->timer, pwm->channel, TIMER_OC_SHADOW_ENABLE);
     timer_channel_output_mode_config(pwm->timer, pwm->channel, TIMER_OC_MODE_PWM0);
-    timer_channel_output_pulse_value_config(pwm->timer, pwm->channel, 0U);
-    pwm->duty = 0U;
+    timer_channel_output_pulse_value_config(pwm->timer, pwm->channel, pwm->duty);
 
     timer_channel_output_struct_para_init(&output);
     output.outputstate = TIMER_CCX_ENABLE;
@@ -81,17 +84,18 @@ int pwm_init(pwm_t *pwm)
     /* Then the counter. No timer_deinit(): it resets the whole timer, which
      * would undo the channels already set up on it. timer_init() writes only
      * the counter settings and ends with an update event, which restarts the
-     * counter and loads the shadow registers, so duty 0 is in effect from
-     * here on, even on a channel that was running. */
+     * counter and loads the shadow registers, so the caller's duty is in
+     * effect from here on, even on a channel that was running. */
     timer_struct_para_init(&parameters);
     parameters.prescaler = pwm->prescaler;
     parameters.period    = (uint32_t)pwm->period - 1U;   /* the largest counter value */
     timer_init(pwm->timer, &parameters);
     timer_auto_reload_shadow_enable(pwm->timer);
 
-    /* TIMER14 to TIMER16 keep every channel output off until the primary
-     * output is enabled (POEN in TIMERx_CCHP). */
-    if ((pwm->timer == TIMER14) || (pwm->timer == TIMER15) || (pwm->timer == TIMER16)) {
+    /* TIMER0 and TIMER14 to TIMER16 keep every channel output off until the
+     * primary output is enabled (POEN in TIMERx_CCHP). */
+    if ((pwm->timer == TIMER0) || (pwm->timer == TIMER14) ||
+        (pwm->timer == TIMER15) || (pwm->timer == TIMER16)) {
         timer_primary_output_config(pwm->timer, ENABLE);
     }
 
