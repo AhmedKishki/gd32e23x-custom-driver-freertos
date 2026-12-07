@@ -19,7 +19,7 @@ Texas Instruments LP5817 3-channel RGB LED driver (datasheet SNVSCQ2A): a steady
 - The chip also answers its broadcast address 0x68 (7-bit 0x34), so no other device on its bus may use 0x68.
 - Call `lp5817_init()` and `lp5817_show()` from one task; any task may call `lp5817_read_flags()`.
 - `lp5817_animation_t` fields:
-  - `rgb`: DC value per output (red on OUT0, green on OUT1, blue on OUT2), 0.1 mA per step at full brightness.
+  - `dc`: DC value per output (`out0`, `out1`, `out2`), 0.1 mA per step at full brightness.
   - `on_ms`, `off_ms`: the full and dark phases, repeated until another animation is shown. `off_ms` 0 makes it steady.
   - `fade_ms`: ramp time of each phase edge, 0 for a sharp edge.
 - `fade_ms` is one of the chip's 16 times: 0, 50 to 500 in steps of 50, then 1000, 2000, 4000, 6000 and 8000. An animation with a nonzero `off_ms` needs each phase at least one tick long and a `fade_ms` no longer than either phase.

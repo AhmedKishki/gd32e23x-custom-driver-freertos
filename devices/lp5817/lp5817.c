@@ -8,8 +8,8 @@
 #include "rc.h"
 #include "task.h"
 
-_Static_assert(sizeof(lp5817_rgb_t) == 3U,
-               "lp5817_rgb_t must be the three bytes of OUT0_DC..OUT2_DC");
+_Static_assert(sizeof(lp5817_dc_t) == 3U,
+               "lp5817_dc_t must be the three bytes of OUT0_DC..OUT2_DC");
 
 static struct {
     bool initialised;
@@ -92,8 +92,8 @@ static const uint16_t fade_times_ms[16] = {
 
 static bool same_animation(const lp5817_animation_t *a, const lp5817_animation_t *b)
 {
-    return a->rgb.red == b->rgb.red && a->rgb.green == b->rgb.green &&
-           a->rgb.blue == b->rgb.blue && a->on_ms == b->on_ms &&
+    return a->dc.out0 == b->dc.out0 && a->dc.out1 == b->dc.out1 &&
+           a->dc.out2 == b->dc.out2 && a->on_ms == b->on_ms &&
            a->off_ms == b->off_ms && a->fade_ms == b->fade_ms;
 }
 
@@ -172,8 +172,8 @@ int lp5817_show(const lp5817_animation_t *animation, TickType_t *ticks_to_next)
         }
 
         rc = i2c_write_contiguous(LP5817_I2C_ADDRESS, LP5817_REG_OUT0_DC,
-                                  (const uint8_t *)&animation->rgb,
-                                  sizeof(animation->rgb));
+                                  (const uint8_t *)&animation->dc,
+                                  sizeof(animation->dc));
         if (rc != OK) {
             return rc;
         }

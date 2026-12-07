@@ -45,11 +45,10 @@ _Static_assert(LP5817_I2C_ADDRESS == 0x5AU,
 #define LP5817_FLAG_POR                 0x01U
 #define LP5817_FLAG_TSD                 0x02U
 
-/* Field order is the wiring: red on OUT0, green on OUT1, blue on OUT2. */
-typedef struct { uint8_t red; uint8_t green; uint8_t blue; } lp5817_rgb_t;
+typedef struct { uint8_t out0; uint8_t out1; uint8_t out2; } lp5817_dc_t;
 
 typedef struct {
-    lp5817_rgb_t rgb;   /* DC at full brightness, from the application */
+    lp5817_dc_t dc;     /* DC per output at full brightness */
     uint16_t on_ms;     /* phase at full brightness */
     uint16_t off_ms;    /* phase dark; 0 means steady */
     uint16_t fade_ms;   /* each phase edge ramps over this; 0 = sharp edges */
